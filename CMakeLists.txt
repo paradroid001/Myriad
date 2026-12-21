@@ -64,10 +64,12 @@ if(EMSCRIPTEN)
 endif()
 
 #Platform will have been set by kit?
-if(CMAKE_SYSTEM_NAME STREQUAL Emscripten) #set by emscripten build chain
-set(PLATFORM Web) # CACHE STRING "Platform to build for")
+if(CMAKE_SYSTEM_NAME STREQUAL "Emscripten")
+set(PLATFORM "Web" CACHE STRING "Platform to build for" FORCE)
+set(MYRIAD_LIBRARY_TYPE STATIC)
 else()
 set(PLATFORM Desktop) # CACHE STRING "Platform to build for")
+set(MYRIAD_LIBRARY_TYPE SHARED)
 endif()
 
 option(MYRIAD_MINGW_LIBGCC_SHARED "Use shared libgcc on MinGW targets (OFF uses static libgcc)." OFF)
@@ -85,7 +87,9 @@ endfunction()
 add_subdirectory("Engine")
 add_subdirectory("Examples/TestGame")
 add_subdirectory("Examples/TestECS")
-add_subdirectory("Editor")
+if(NOT EMSCRIPTEN)
+    add_subdirectory("Editor")
+endif()
 # Tracy Profiler Server
 #set(LEGACY ON)
 #add_subdirectory("shared/vendor/tracy/profiler")

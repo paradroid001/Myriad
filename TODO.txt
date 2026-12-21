@@ -1,0 +1,6 @@
+A fastAPI based build bridge
+- fastAPI runs in a container and can be configured with a bunch of build tools.
+- you can ask for a build and see the progress, and the results are downloadable.
+- you can query to see what builds are happening right now.
+- you can run tests against a build or a codebase.
+- you can see the results of tests.

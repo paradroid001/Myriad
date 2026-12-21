@@ -3,8 +3,7 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_VERBOSE_MAKEFILE TRUE)
 project(MyriadEngine LANGUAGES CXX VERSION 0.0.1 DESCRIPTION "Myriad is a Game Engine")
 
-# Make a dynamic lib (this will not be the case for EMSCRIPTEN)
-add_library(${PROJECT_NAME} SHARED)
+add_library(${PROJECT_NAME} ${MYRIAD_LIBRARY_TYPE})
 myriad_apply_mingw_libgcc(${PROJECT_NAME})
 
 if(APPLE)
@@ -27,8 +26,10 @@ set(CMAKE_CXX_STANDARD 17)
 # compile with all warnings, and warnings as errors. No rtti or exceptions, as they are not needed and add overhead.
 target_compile_options(${PROJECT_NAME} PRIVATE -std=c++17;-Wall;-Werror;-fno-rtti;-fno-exceptions)
 
-# set so version to major number of version, so myriad.so.1 -> myriad.so.1.0.0
-set_target_properties(${PROJECT_NAME} PROPERTIES SOVERSION ${PROJECT_VERSION_MAJOR} CMAKE_CXX_STANDARD 17)
+set_target_properties(${PROJECT_NAME} PROPERTIES CMAKE_CXX_STANDARD 17)
+if(NOT EMSCRIPTEN)
+    set_target_properties(${PROJECT_NAME} PROPERTIES SOVERSION ${PROJECT_VERSION_MAJOR})
+endif()
 
 set(MYRIAD_ENGINE_INSTALL_COMPONENT "MyriadEngine")
 
@@ -87,7 +88,7 @@ install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/include/"
 )
 
 # Copy resolved runtime shared-library dependencies next to the installed shared object.
-if(NOT MINGW)
+if(NOT MINGW AND NOT EMSCRIPTEN)
     install(CODE "
         file(GET_RUNTIME_DEPENDENCIES
             LIBRARIES \"$<TARGET_FILE:MyriadEngine>\"

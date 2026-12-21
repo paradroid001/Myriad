@@ -9,7 +9,7 @@ set(LIBRARY_NAME lib${PROJECT_NAME})
 set(EXECUTABLE_NAME ${PROJECT_NAME})
 
 #Build TestGame as a Library
-add_library(${LIBRARY_NAME} SHARED)
+add_library(${LIBRARY_NAME} ${MYRIAD_LIBRARY_TYPE})
 myriad_apply_mingw_libgcc(${LIBRARY_NAME})
 target_compile_options(${LIBRARY_NAME} PRIVATE ${COMPILE_FLAGS})
 target_compile_definitions(${LIBRARY_NAME} PRIVATE MYRIAD_HOSTED_ENTRYPOINT)
@@ -69,7 +69,7 @@ add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
 #    )
 #endif()
 )
-elseif(UNIX)
+elseif(UNIX AND NOT EMSCRIPTEN)
 # On linux, copy the engine lib to support running the
 # executable from the build directory without installing the engine.
 add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD

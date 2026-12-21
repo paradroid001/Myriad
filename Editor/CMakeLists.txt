@@ -94,7 +94,7 @@ if(MINGW)
 endif()
 
 # Copy resolved runtime shared-library dependencies next to the installed editor executable.
-if(NOT MINGW)
+if(NOT MINGW AND NOT EMSCRIPTEN)
   install(CODE "
     file(GET_RUNTIME_DEPENDENCIES
       EXECUTABLES \"$<TARGET_FILE:MyriadEditor>\"
