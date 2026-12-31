@@ -1,8 +1,10 @@
 #ifndef _ECS2_H_
 #define _ECS2_H_
 
-#include <cstdint> //uint64+t, uint8_t
+#include "ECS.h"
+
 #include <unordered_map>
+#include <vector>
 #include <set>
 #include <string>
 #include <queue>
@@ -11,42 +13,16 @@
 
 #include <iostream> //cout
 
+using namespace ECSTech;
+using ComponentMeta = ECSTech::ComponentMeta;
+
+  
 namespace ECS2
 {
-  using entity_id_t = uint64_t;
-  using component_type_id_t = uint8_t;
-  using archetype_t = uint64_t;                                // 64 bits for an archetype
-  const uint8_t MAX_COMPONENT_TYPES = sizeof(archetype_t) * 8; // 64
-  const size_t DEFAULT_MAX_ENTITIES = 1024;
 
-  struct ComponentMeta
+  class Archetype
   {
-  protected:
-    component_type_id_t id_;
-    std::string name_;
-    size_t data_size_;
-
-  public:
-    inline component_type_id_t ID() { return id_; }
-    inline size_t DataSize() { return data_size_; }
-    inline std::string &Name() { return name_; }
-  };
-
-  template <typename T>
-  struct Component : public ComponentMeta
-  {
-
-  public:
-    Component(component_type_id_t newid)
-    {
-      id_ = newid;
-      data_size_ = sizeof(T);
-      // std::cout << "Component id is " << (int)id << " and data size is " << data_size << std::endl;
-    }
-  };
-
-  struct Archetype
-  {
+    public:
     archetype_t archetype_;
     // std::set is sorted (ascending) by default
     std::set<entity_id_t> entities_;
@@ -157,6 +133,7 @@ namespace ECS2
     }
   };
 
+  
   typedef struct
   {
     size_t allocated_bytes;
@@ -165,42 +142,12 @@ namespace ECS2
 
   using ComponentArchMap = std::unordered_map<component_type_id_t, void *>;
 
-  class ECS
+  class ECS2 : public ECSBase<ECS2, Archetype>
   {
   private:
-    size_t max_entities_;
-    // How many entities do we have?
-    size_t num_entities_;
-    // for assigning the next entity id.
-    entity_id_t current_entity_id_ = 0;
     // entities which have been freed go on this queue.
     std::queue<entity_id_t> free_entities_;
-    // for assigning the next component type id.
-    component_type_id_t current_component_type_id_ = 0;
-    uint8_t used_component_types = 0;
-
-    // Array of which components an entity has.
-    archetype_t *entity_index_;
-    // Map of archetypes.
-    std::unordered_map<archetype_t, Archetype> archetype_map_;
-    // Array of component type pow^2 to component metadata
-    ComponentMeta component_types_[MAX_COMPONENT_TYPES];
-
-    // Map of archetype to component (data) in that archetype
-    // TODO delete this, should be superseded by the atch map.
-    // std::unordered_map<archetype_t, ComponentArchMap> components_;
-
-    template <class T>
-    int GetComponentTypeID()
-    {
-      // This is a postincrement, so the first s_componentId will (correctly) be zero.
-      static int s_componentId = this->current_component_type_id_++;
-      // Let's not do powers of 2, do that only for archetypes
-      //  return 1 << (s_componentId - 1);
-      // Let zero be a valid component id, i.e. a component mask of 2^0 = 0x001
-      return s_componentId;
-    }
-
+    
     Archetype &CreateArchetype(archetype_t archetype)
     {
       // Create the archetype
@@ -227,25 +174,11 @@ namespace ECS2
     }
 
   public:
-    ECS(size_t capacity) : max_entities_(capacity)
+    ECS2(size_t max_entities) : ECSBase<ECS2, Archetype>(max_entities)
     {
-      entity_index_ = new archetype_t[max_entities_];
-      // This is probably a good start, but you can have
-      // far more archetypes than the number of component types.
-      archetype_map_.reserve(MAX_COMPONENT_TYPES);
-      // components_.reserve(MAX_COMPONENT_TYPES);
+      // See Base constructor
     }
-    ECS() : ECS(DEFAULT_MAX_ENTITIES) {}
-
-    size_t Count()
-    {
-      return num_entities_;
-    }
-
-    size_t NumArchetypes()
-    {
-      return archetype_map_.size();
-    }
+    ECS2() : ECS2(DEFAULT_MAX_ENTITIES) {}
 
     size_t GetSuperArchetypes(archetype_t archetype, std::vector<Archetype *> *result)
     {
@@ -292,7 +225,7 @@ namespace ECS2
       // TODO: check if it's already free...
 
       // remove it from the old archetype
-      Archetype &old_Archetype = GetArchetypeForEntity(entity);
+      Archetype &old_Archetype = GetEntityArchetype(entity);
       old_Archetype.entities_.erase(entity);
       // Clear the entity index at this entity
       entity_index_[entity] = 0; // no archetype
@@ -300,13 +233,6 @@ namespace ECS2
       free_entities_.push(entity);
       // Return the new size of the total number of entities.
       return --num_entities_;
-    }
-
-    Archetype &GetArchetypeForEntity(entity_id_t entity)
-    {
-      // see if the archetype exists
-      archetype_t archetype = entity_index_[entity];
-      return GetArchetype(archetype);
     }
 
     Archetype &GetArchetype(archetype_t archetype)
@@ -319,32 +245,40 @@ namespace ECS2
       return archetype_map_[archetype];
     }
 
+    Archetype &GetEntityArchetype(entity_id_t entity)
+    {
+      // see if the archetype exists
+      archetype_t archetype = entity_index_[entity];
+      return GetArchetype(archetype);
+    }
+
+  
     // Gets or creates a component type.
     // TODO this has to be public so that Query can access it.
-    template <typename T>
+    template <typename ComponentType>
     component_type_id_t GetComponentType()
     {
-      component_type_id_t c = GetComponentTypeID<T>();
+      component_type_id_t c = GetOrCreateComponentTypeID<ComponentType>();
       if ((c + 1) > used_component_types) // new component type
       {
         used_component_types += 1;
-        component_types_[c] = Component<T>(c);
+        component_types_[c] = Component<ComponentType>(c);
       }
       return c;
     }
 
-    template <typename T>
+    template <typename ComponentType>
     ComponentMeta GetComponentMeta()
     {
-      component_type_id_t c = GetComponentTypeID<T>();
+      component_type_id_t c = GetOrCreateComponentTypeID<ComponentType>();
       return component_types_[c];
     }
 
-    template <typename T>
-    archetype_t AddComponent(entity_id_t entity, T component)
+    template <typename ComponentType>
+    archetype_t AddComponent(entity_id_t entity, ComponentType component)
     {
       // Get the componentid for this component.
-      component_type_id_t c = GetComponentType<T>();
+      component_type_id_t c = GetComponentType<ComponentType>();
       archetype_t old_arch = entity_index_[entity];
       // Result archetype will be...
       archetype_t cmp = 1;
@@ -403,20 +337,66 @@ namespace ECS2
       // added in this archetype, it will not have an
       // allocated component array.
       // Regardless, add data to new array
-      static_cast<T *>(new_archetype.CreateDataForComponent(c, max_entities_))[entity] = component;
+      static_cast<ComponentType *>(new_archetype.CreateDataForComponent(c, max_entities_))[entity] = component;
 
       // Update the entity's architecture
       entity_index_[entity] = new_arch;
       return new_arch;
     }
 
-    template <typename T>
+    template <typename ComponentType>
     bool HasComponent(entity_id_t entity)
     {
-      Archetype &a = GetArchetypeForEntity(entity);
+      Archetype &a = GetEntityArchetype(entity);
       std::cout << "ECS2::HasComponent - Archetype is " << (int)a.archetype_ << std::endl;
-      component_type_id_t c = GetComponentType<T>();
+      component_type_id_t c = GetComponentType<ComponentType>();
       return a.HasComponent(c);
+    }
+
+    template <typename T>
+    T *const GetComponent(entity_id_t entity)
+    {
+      // 1. get the archetype for the entity
+      // 2. get the component map for the archetype
+      // 3. get the component data for the entity.
+      component_type_id_t c = GetComponentType<T>();
+      Archetype &archetype = GetEntityArchetype(entity);
+      // So this will segfault if:
+      //   the entity isn't in the archetype (maybe?)
+      //   the archetype doesn't have that component (definintely)
+      //   the archetype wasn't set up correctly
+      return &static_cast<T *>(archetype.component_map_[c])[entity];
+    }
+
+    template <typename ComponentType>
+    archetype_t RemoveComponent(entity_id_t entity, ComponentType &component)
+    {
+      Archetype &archetype = GetEntityArchetype(entity);
+      component_type_id_t c = GetComponentType<ComponentType>();
+      archetype_t old_arch = archetype.archetype_;
+      archetype_t new_arch = old_arch & ~(1 << c);
+
+      Archetype &new_archetype = GetArchetype(new_arch);
+      if (new_archetype.entities_.find(entity) != new_archetype.entities_.end())
+      {
+        std::cout << "Critical error, entity " << entity << " from archetype " << old_arch << " is ALREADY in new archetype " << new_arch << std::endl;
+        assert(false);
+      }
+
+      if (old_arch != 0) // if not coming from nothing
+      {
+        // Migration time!
+        archetype.AdvisePrev(c, &new_archetype);
+        new_archetype.AdviseNext(c, &archetype);
+        archetype.MigrateEntityToNext(entity, c, max_entities_);
+      }
+      else
+      {
+        new_archetype.entities_.insert(entity);
+      }
+
+      entity_index_[entity] = new_arch;
+      return new_arch;
     }
 
     /*
@@ -445,27 +425,14 @@ namespace ECS2
       return static_cast<T *>(components_[archetype][component_type]);
     }
     */
-    template <typename T>
-    T *const GetComponent(entity_id_t entity)
-    {
-      // 1. get the archetype for the entity
-      // 2. get the component map for the archetype
-      // 3. get the component data for the entity.
-      component_type_id_t c = GetComponentType<T>();
-      Archetype &archetype = GetArchetypeForEntity(entity);
-      // So this will segfault if:
-      //   the entity isn't in the archetype (maybe?)
-      //   the archetype doesn't have that component (definintely)
-      //   the archetype wasn't set up correctly
-      return &static_cast<T *>(archetype.component_map_[c])[entity];
-    }
+    
   };
 
-  class Query
+  class Query : public QueryBase<Query, ECS2, Archetype>
   {
   private:
-    ECS *ecs_;
-    archetype_t arch_;
+    //ECS *ecs_;
+    //archetype_t arch_; //this is 'current_archetype_t_'
     size_t ecs_num_archetypes_; // cache the number of archetypes
     std::vector<Archetype *> archetypes_;
 
@@ -480,6 +447,7 @@ namespace ECS2
     }
 
   public:
+    
     class Iterator
     {
 
@@ -559,8 +527,8 @@ namespace ECS2
         }
       }
     };
-
-    Archetype *archetype_;
+    
+    //Archetype *archetype_; //this is 'current_archetype', and Archetype() gets you this ptr.
 
     Iterator begin()
     {
@@ -571,7 +539,7 @@ namespace ECS2
         ecs_num_archetypes_ = num_archetypes;
         std::cout << "ECS2 Query Execute, recalculating membership..." << std::endl;
         // need to recalculate all the subtypes we could be
-        ecs_->GetSuperArchetypes(arch_, &archetypes_);
+        ecs_->GetSuperArchetypes(current_archetype_t_, &archetypes_);
         std::cout << "Membership is: ";
         for (const auto item : archetypes_)
         {
@@ -583,24 +551,20 @@ namespace ECS2
       return Iterator(archetypes_.begin(), archetypes_.end());
     }
     Iterator end() { return Iterator(archetypes_.end(), archetypes_.end()); }
+    
 
-    Query(ECS *ecs) : ecs_(ecs), arch_(0), archetype_(nullptr)
+    Query(ECS2 *ecs) : QueryBase<Query, ECS2, Archetype>(ecs)
     {
       ecs_num_archetypes_ = 0; // this will update on first execute.
     }
-    Query &Reset()
-    {
-      arch_ = 0;
-      archetype_ = nullptr;
-      return *this;
-    }
+    
     template <typename T>
     Query &With()
     {
       component_type_id_t t = ecs_->GetComponentType<T>();
       archetype_t cmp = 1;
-      arch_ |= (cmp << t);                     // the archetype now becomes...
-      archetype_ = &ecs_->GetArchetype(arch_); // the primary arch is now.
+      current_archetype_t_ |= (cmp << t);                     // the archetype now becomes...
+      current_archetype_ = &ecs_->GetArchetype(current_archetype_t_); // the primary arch is now.
       // but others exist. All the archetypes for which this
       // is a sub archetype, i.e. archetypes which are supers of this.
       return *this;
@@ -610,25 +574,22 @@ namespace ECS2
     std::set<entity_id_t> &Execute()
     {
 
-      return archetype_->entities_;
+      return current_archetype_->entities_;
     }
   };
 
-  class System
+  class System : public SystemBase<System, ECS2, Query>
   {
-  private:
-    Query *query_;
-
-  protected:
-    ECS *ecs_;
-    std::set<entity_id_t> entities_;
-
   public:
-    System(ECS *ecs, Query *q) : query_(q), ecs_(ecs) {}
-    std::set<entity_id_t> Entities() { return query_->Execute(); }
+    System(ECS2 *ecs, Query*q) : SystemBase<System, ECS2, Query>(ecs, q) {}
+    
+    //std::set<entity_id_t> Entities() { return SystemBase<System, Archetype>::Entities(); }
+    
+    /*QueryBase<System, ECS2, Archetype>*/
     Query &QEntities() { return *query_; }
+    
     virtual void Update(float dt) {}
   };
-}
+} // end ECS2 namespace
 
 #endif

@@ -120,5 +120,8 @@
     "${workspaceFolder}/Test"
   ],
   "C_Cpp.default.intelliSenseMode": "linux-gcc-x64",
-  "workbench.colorTheme": "Sapphire (Dim)"
+  "workbench.colorTheme": "Sapphire (Dim)",
+  "buildcrate.target": "TestECS",
+  "buildcrate.project": "myriad",
+  "buildcrate.kit": "linux-gcc-12.2.0"
 }

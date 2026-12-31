@@ -66,13 +66,13 @@ add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
 #    )
 #endif()
 )
-elseif(UNIX AND NOT EMSCRIPTEN)
-# On linux, copy the engine lib to support running the
-# executable from the build directory without installing the engine.
+endif()
+
+if(NOT EMSCRIPTEN)
+# The examples load resources relative to their process working directory.
 add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different
-    $<TARGET_FILE:MyriadEngine>
-    $<TARGET_FILE_DIR:${PROJECT_NAME}>
-    COMMAND_EXPAND_LISTS
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+    "${CMAKE_SOURCE_DIR}/shared/res"
+    "$<TARGET_FILE_DIR:${PROJECT_NAME}>/shared/res"
 )
 endif()

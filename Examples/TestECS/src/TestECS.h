@@ -19,79 +19,20 @@
 #define ENGINE_PROFILE_FUNCTION()
 #endif
 
-class MyEvent : public Myriad::Event
-{
-public:
-  // TODO: So this is a major inconvenience: having to redefine the constructor.
-  MyEvent(Myriad::EventPrimaryType_t p, Myriad::EventSubType_t s) : Myriad::Event(p, s) {}
-  int age;
-  char name[10];
-};
+#ifndef _TESTECS_H_
+#define _TESTECS_H_
 
-struct Position
-{
-  float x;
-  float y;
-};
+#include "common.h"
 
-struct Movement
-{
-  float x;
-  float y;
-};
-
-struct TestRect
-{
-  float w;
-  float h;
-  Myriad::MyrColour color;
-};
-
-// Define animations for something.
-struct SpriteSheetAnimations
-{
-  Myriad::Texture2D tex_asset;
-  Myriad::Vector2i dim_sheet_frames; // sheet dimensions
-  Myriad::Vector2i dim_frame;        // frame dimensions
-  uint8_t frames_up[3];
-  uint8_t frames_down[3];
-  uint8_t frames_left[3];
-  uint8_t frames_right[3];
-  float animation_speed; // seconds
-
-  enum class AnimationType
-  {
-    UP = 0,
-    DOWN = 1,
-    LEFT = 2,
-    RIGHT = 3
-  };
-  SpriteSheetAnimations()
-  {
-  }
-
-  SpriteSheetAnimations(Myriad::Texture2D tex, Myriad::Vector2i frames, float fps) : tex_asset(tex)
-  {
-    animation_speed = 1.0f / fps;
-    dim_sheet_frames = frames;
-    dim_frame.x = tex_asset.texture_dimensions.x / frames.x;
-    dim_frame.y = tex_asset.texture_dimensions.y / frames.y;
-  }
-};
-
-struct SpriteAnimation
-{
-  uint8_t animation_index;                             // which animation sheet?
-  SpriteSheetAnimations::AnimationType animation_type; // which animation?
-  float timer;
-};
-
-using namespace ECS2;
+using System = ECS2::System;
+using Query = ECS2::Query;
+using ECS = ECS2::ECS2;
 
 class MovementSystem : public System
 {
 public:
   using System::System; // inherit constructors
+  
   void Update(float dt) override
   {
     ENGINE_PROFILE_FUNCTION(); // Automatically scopes this whole function
@@ -206,3 +147,5 @@ public:
   void Update() override;
   void PostUpdate() override;
 };
+
+#endif
