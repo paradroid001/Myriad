@@ -2,6 +2,7 @@
 #define _TEST_ENTITYECS_H_
 
 #include <sstream>
+#include <cmath> //std::sqrt
 
 #include "myriad.h"
 #include "GameEntity.h"
@@ -42,6 +43,13 @@ class Parent
     public:
         entity_id_t parent_id;
         Parent(entity_id_t pid) : parent_id(pid) {}
+};
+
+class Wanderer
+{
+    public:
+        Myriad::Vector2 destination;
+        Wanderer(Myriad::Vector2 dest) : destination(dest) {}
 };
 
 class ValueEntity : public GameEntity
@@ -144,8 +152,9 @@ class ValueTextRenderSystem : public System
         {
             auto pos = ecs_->GetComponent<Position>(entity);
             auto txt = ecs_->GetComponent<Text>(entity);
+            auto val = ecs_->GetComponent<ValueComponent>(entity);
             Myriad::AssetID_t font_asset_id = fonts[txt->font_index];
-            renderer.DrawText(font_asset_id, txt->text, {pos->x, pos->y}, 10, txt->colour);
+            renderer.DrawText(font_asset_id, txt->text, {pos->x, pos->y}, 10 + (val->value)/200, txt->colour);
         }
     }
 };
@@ -170,16 +179,17 @@ class ValueParentSystem : public System
                     auto parent_poscomp = ecs_->GetComponent<Position>(parentcomp->parent_id);
                     if (parent_poscomp)
                     {
-                        //MYR_TRACE("Parent position: (%f, %f), Child position: (%f, %f)", parent_poscomp->x, parent_poscomp->y, poscomp->x, poscomp->y);
-                        float dx = parent_poscomp->x - poscomp->x;
-                        float dy = parent_poscomp->y - poscomp->y;
-                        float distance = std::sqrt(dx * dx + dy * dy);
-                        float desired_distance = 100.0f; // example distance
+                        Myriad::Vector2 parent_position(parent_poscomp->x, parent_poscomp->y);
+                        Myriad::Vector2 child_position(poscomp->x, poscomp->y);
+
+                        Myriad::Vector2 direction = parent_position - child_position;
+                        float desired_distance = 10.0f; // example distance
+                        float distance = direction.Magnitude();
                         if (distance > desired_distance)
                         {
                             float move_amount = (distance - desired_distance) * dt;
-                            poscomp->x += dx / distance * move_amount;
-                            poscomp->y += dy / distance * move_amount;
+                            poscomp->x += direction.x / distance * move_amount;
+                            poscomp->y += direction.y / distance * move_amount;
                         }
                     }
                 }
@@ -202,6 +212,38 @@ class SpriteRenderSystem : public System
             auto rect = ecs_->GetComponent<SpriteRect>(entity);
             //MYR_TRACE("Rendering sprite at position: (%f, %f) with texture ID: %d", pos->x, pos->y, sprite->texture);
             renderer.DrawTexture(sprite->texture, rect->rect, {pos->x, pos->y}, {255, 255, 255, 255});
+        }
+    }
+};
+
+class WandererSystem : public System
+{
+    using System::System; //inherited constructor
+    public:
+    void Update(float dt, Myriad::GameEngine &engine)
+    {
+        for (auto entity : QEntities())
+        {
+            auto pos = ecs_->GetComponent<Position>(entity);
+            auto wanderer = ecs_->GetComponent<Wanderer>(entity);
+            if (pos && wanderer)
+            {
+                // Move towards the wanderer's destination
+                Myriad::Vector2 direction = wanderer->destination - Myriad::Vector2{pos->x, pos->y};
+                float distance = direction.Magnitude();
+                if (distance > 5.0f)//arbitrary threshold to avoid jittering when close to destination
+                {
+                    float move_amount = dt;
+                    pos->x += direction.x  * move_amount;
+                    pos->y += direction.y  * move_amount;
+                }
+                else
+                {
+                    // Reached destination, pick a new random destination
+                    wanderer->destination = {Myriad::MyrRandom::Float(0, engine.GetScreenSize().x), Myriad::MyrRandom::Float(0, engine.GetScreenSize().y)};
+                    //MYR_TRACE("Wanderer reached destination, picking a new one: %d, %d", (int)wanderer->destination.x, (int)wanderer->destination.y);
+                }
+            }
         }
     }
 };

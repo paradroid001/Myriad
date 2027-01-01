@@ -9,6 +9,8 @@
 #include <unordered_map>
 /* MyrIDArray*/
 
+#include <cmath> //std::sqrt
+
 #include "EngineConfig.h"
 
 #include "s8.h"
@@ -30,38 +32,92 @@ namespace Myriad
         unsigned char a;
     };
 
-    class Vector2
+    template <typename DataType>
+    class Vector2Base
+    {
+        public:
+            DataType x;
+            DataType y;
+            
+            static DataType Distance(const Vector2Base &a, const Vector2Base &b)
+            {
+                DataType dx = a.x - b.x;
+                DataType dy = a.y - b.y;
+                return static_cast<DataType>(std::sqrt(dx * dx + dy * dy));
+            }
+            
+            DataType Magnitude() const
+            {
+                return static_cast<DataType>(std::sqrt(x * x + y * y));
+            }
+
+            //Constructors
+            explicit Vector2Base(DataType x, DataType y) : x(x), y(y) {}
+            explicit Vector2Base() : Vector2Base(static_cast<DataType>(0), static_cast<DataType>(0)) {};
+            
+            //Operators
+            Vector2Base &operator+=(const Vector2Base &other) { x += other.x; y += other.y; return *this; }
+            Vector2Base &operator-=(const Vector2Base &other) { x -= other.x; y -= other.y; return *this; }
+
+            friend Vector2Base operator+(Vector2Base lhs, Vector2Base const &other) { lhs += other; return lhs; }
+            friend Vector2Base operator-(Vector2Base lhs, Vector2Base const &other) { lhs -= other; return lhs; }
+
+            friend Vector2Base operator*(Vector2Base lhs, DataType scalar) { lhs.x *= scalar; lhs.y *= scalar; return lhs; }
+            Vector2Base &operator*=(DataType scalar) { x *= scalar; y *= scalar; return *this; }
+            friend Vector2Base operator/(Vector2Base lhs, DataType scalar) { lhs.x /= scalar; lhs.y /= scalar; return lhs; }
+            Vector2Base &operator/=(DataType scalar) { x /= scalar; y /= scalar; return *this; }
+            
+            Vector2Base operator-() const { return Vector2Base(-x, -y); }
+
+
+            // Serialisation functions
+            static std::string TypeName() { return "Vector2Base"; }
+
+            static bool Serialise(const Vector2Base &object, s8::Serialiser &s,
+                                s8::Serialiser::NodeID_t id)
+            {
+                return s.Value(s.ScalarField(id, "x"), object.x) &&
+                    s.Value(s.ScalarField(id, "y"), object.y);
+            }
+
+            static bool Deserialise(Vector2Base &object, s8::Serialiser &s,
+                                    s8::Serialiser::NodeID_t id)
+            {
+                return s.ReadScalar(s.GetFieldID(id, "x"), object.x) &&
+                    s.ReadScalar(s.GetFieldID(id, "y"), object.y);
+            }
+        };
+
+    class Vector2 : public Vector2Base<float>
     {
       public:
-        float x;
-        float y;
-        Vector2(float x, float y) : x(x), y(y) {}
+        Vector2(float x, float y) : Vector2Base<float>(x, y) {}
         Vector2() : Vector2(0.0f, 0.0f) {};
 
+        Vector2 operator-(Vector2 const &other){ return Vector2(x - other.x, y - other.y); }
+        Vector2 operator+(Vector2 const &other){ return Vector2(x + other.x, y + other.y); }
+        Vector2 operator*(float scalar){ return Vector2(x * scalar, y * scalar); }
+        Vector2 operator/(float scalar){ return Vector2(x / scalar, y / scalar); }
+        Vector2 operator-() const { return Vector2(-x, -y); }
+
+        // Serialisation functions
         static std::string TypeName() { return "Vector2"; }
-
-        static bool Serialise(const Vector2 &object, s8::Serialiser &s,
-                              s8::Serialiser::NodeID_t id)
-        {
-            return s.Value(s.ScalarField(id, "x"), object.x) &&
-                   s.Value(s.ScalarField(id, "y"), object.y);
-        }
-
-        static bool Deserialise(Vector2 &object, s8::Serialiser &s,
-                                s8::Serialiser::NodeID_t id)
-        {
-            return s.ReadScalar(s.GetFieldID(id, "x"), object.x) &&
-                   s.ReadScalar(s.GetFieldID(id, "y"), object.y);
-        }
     };
 
-    class Vector2i
+    class Vector2i : public Vector2Base<int32_t>
     {
       public:
-        int32_t x;
-        int32_t y;
-        Vector2i(int32_t x, int32_t y) : x(x), y(y) {}
+        Vector2i(int32_t x, int32_t y) : Vector2Base<int32_t>(x, y) {}
         Vector2i() : Vector2i(0, 0) {};
+
+        Vector2i operator-(Vector2i const &other){ return Vector2i(x - other.x, y - other.y); }
+        Vector2i operator+(Vector2i const &other){ return Vector2i(x + other.x, y + other.y); }
+        Vector2i operator*(int32_t scalar){ return Vector2i(x * scalar, y * scalar); }
+        Vector2i operator/(int32_t scalar){ return Vector2i(x / scalar, y / scalar); }
+        Vector2i operator-() const { return Vector2i(-x, -y); }
+
+        //Serialisation functions
+        static std::string TypeName() { return "Vector2i"; }
     };
 
     template <typename V, typename D> class Rect

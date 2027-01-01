@@ -1534,6 +1534,38 @@ namespace s8
   private:
     Options options_;
 
+    static std::string Quote(const std::string &value)
+    {
+      std::ostringstream output;
+      output << '"';
+      for (char current : value)
+      {
+        switch (current)
+        {
+        case '"':
+          output << "\\\"";
+          break;
+        case '\\':
+          output << "\\\\";
+          break;
+        case '\n':
+          output << "\\n";
+          break;
+        case '\r':
+          output << "\\r";
+          break;
+        case '\t':
+          output << "\\t";
+          break;
+        default:
+          output << current;
+          break;
+        }
+      }
+      output << '"';
+      return output.str();
+    }
+
     /** @brief Returns indentation whitespace for a given nesting depth. */
     std::string Indent(int depth) const
     {
@@ -1802,7 +1834,7 @@ namespace s8
       {
       case Type::SCALAR:
       {
-        oss << VALUE_START << s->GetScalarStr() << VALUE_END;
+        oss << Quote(s->GetScalarStr());
         break;
       }
       case Type::SEQUENCE:
@@ -1844,7 +1876,7 @@ namespace s8
         auto make_member = [this](const std::string &key, const std::string &value_text)
         {
           std::ostringstream member;
-          member << VALUE_START << key << VALUE_END << OBJECT_FIELD_KEY_VALUE_SEPARATOR;
+          member << Quote(key) << OBJECT_FIELD_KEY_VALUE_SEPARATOR;
           if (options_.pretty_print)
             member << ' ';
           member << value_text;
@@ -1854,7 +1886,7 @@ namespace s8
         if (s->GetObjectReferenceID() != 0)
         {
           std::ostringstream ref_value;
-          ref_value << VALUE_START << s->GetObjectReferenceID() << VALUE_END;
+          ref_value << Quote(std::to_string(s->GetObjectReferenceID()));
           oss << OBJECT_START;
           if (options_.pretty_print)
             oss << "\n"
@@ -1871,12 +1903,12 @@ namespace s8
         if (s->GetSerializedObjectID() != 0)
         {
           std::ostringstream id_value;
-          id_value << VALUE_START << s->GetSerializedObjectID() << VALUE_END;
+          id_value << Quote(std::to_string(s->GetSerializedObjectID()));
           members.push_back(make_member(OBJECT_ID_FIELD, id_value.str()));
         }
         if (!s->GetObjectTypeName().empty())
         {
-          members.push_back(make_member(OBJECT_TYPE_FIELD, VALUE_START + s->GetObjectTypeName() + VALUE_END));
+          members.push_back(make_member(OBJECT_TYPE_FIELD, Quote(s->GetObjectTypeName())));
         }
         if (s->HasFields())
         {

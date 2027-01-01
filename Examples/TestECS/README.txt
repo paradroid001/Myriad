@@ -41,3 +41,23 @@ Scene:
   - query: Add, Remove
   - system: Add, Remove, Get, OnEvent
   - event: Subscribe, Unsubscribe
+
+Testing
+-------
+
+From the repository root, configure and build the ECS test executable:
+
+  cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
+  cmake --build build --target TestECSTests -j
+
+Run the discovered ECS test cases through CTest:
+
+  ctest --test-dir build -R '^ECS ' --output-on-failure
+
+Alternatively, run the Catch2 test executable directly:
+
+  ./build/bin/TestECSTests
+
+To run only the ECS-tagged cases:
+
+  ./build/bin/TestECSTests '[ECS]'

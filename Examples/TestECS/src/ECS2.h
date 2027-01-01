@@ -147,6 +147,7 @@ namespace ECS2
   private:
     // entities which have been freed go on this queue.
     std::queue<entity_id_t> free_entities_;
+    std::vector<bool> active_entities_;
     
     Archetype &CreateArchetype(archetype_t archetype)
     {
@@ -176,7 +177,7 @@ namespace ECS2
   public:
     ECS2(size_t max_entities) : ECSBase<ECS2, Archetype>(max_entities)
     {
-      // See Base constructor
+      active_entities_.resize(max_entities_, false);
     }
     ECS2() : ECS2(DEFAULT_MAX_ENTITIES) {}
 
@@ -192,7 +193,7 @@ namespace ECS2
     // less than the current entity ID counter.
     bool Exists(entity_id_t id)
     {
-      return id < current_entity_id_;
+      return IsValidID(id) && active_entities_[id];
     }
 
     size_t GetSuperArchetypes(archetype_t archetype, std::vector<Archetype *> *result)
@@ -230,6 +231,7 @@ namespace ECS2
       if (IsValidID(new_eid))
       {
         entity_index_[new_eid] = 0; // empty archetype.
+        active_entities_[new_eid] = true;
         num_entities_++;
       }
       // If new_eid is not valid, creators can check using IsValidID(new_eid) and handle accordingly.
@@ -241,13 +243,17 @@ namespace ECS2
     // The Archetype for this entity should remove it.
     size_t RemoveEntity(entity_id_t entity)
     {
-      // TODO: check if it's already free...
+      if (!Exists(entity))
+      {
+        return num_entities_;
+      }
 
       // remove it from the old archetype
       Archetype &old_Archetype = GetEntityArchetype(entity);
       old_Archetype.entities_.erase(entity);
       // Clear the entity index at this entity
       entity_index_[entity] = 0; // no archetype
+      active_entities_[entity] = false;
       // Add to the queue of free entities
       free_entities_.push(entity);
       // Return the new size of the total number of entities.
@@ -278,18 +284,19 @@ namespace ECS2
     component_type_id_t GetComponentType()
     {
       component_type_id_t c = GetOrCreateComponentTypeID<ComponentType>();
-      if ((c + 1) > used_component_types) // new component type
+      if (!component_types_registered_[c])
       {
-        used_component_types += 1;
         component_types_[c] = Component<ComponentType>(c);
+        component_types_registered_[c] = true;
+        used_component_types += 1;
       }
       return c;
     }
 
     template <typename ComponentType>
-    ComponentMeta GetComponentMeta()
+    ComponentMeta &GetComponentMeta()
     {
-      component_type_id_t c = GetOrCreateComponentTypeID<ComponentType>();
+      component_type_id_t c = GetComponentType<ComponentType>();
       return component_types_[c];
     }
 
@@ -367,7 +374,7 @@ namespace ECS2
     bool HasComponent(entity_id_t entity)
     {
       Archetype &a = GetEntityArchetype(entity);
-      std::cout << "ECS2::HasComponent - Archetype is " << (int)a.archetype_ << std::endl;
+      //std::cout << "ECS2::HasComponent - Archetype is " << (int)a.archetype_ << std::endl;
       component_type_id_t c = GetComponentType<ComponentType>();
       return a.HasComponent(c);
     }
@@ -375,6 +382,11 @@ namespace ECS2
     template <typename T>
     T *const GetComponent(entity_id_t entity)
     {
+      if (!HasComponent<T>(entity))
+      {
+        return nullptr;
+      }
+
       // 1. get the archetype for the entity
       // 2. get the component map for the archetype
       // 3. get the component data for the entity.
@@ -390,6 +402,11 @@ namespace ECS2
     template <typename ComponentType>
     archetype_t RemoveComponent(entity_id_t entity, ComponentType &component)
     {
+      if (!HasComponent<ComponentType>(entity))
+      {
+        return GetEntityArchetype(entity).archetype_;
+      }
+
       Archetype &archetype = GetEntityArchetype(entity);
       component_type_id_t c = GetComponentType<ComponentType>();
       archetype_t old_arch = archetype.archetype_;
@@ -407,7 +424,7 @@ namespace ECS2
         // Migration time!
         archetype.AdvisePrev(c, &new_archetype);
         new_archetype.AdviseNext(c, &archetype);
-        archetype.MigrateEntityToNext(entity, c, max_entities_);
+        archetype.MigrateEntityToPrev(entity, c, max_entities_);
       }
       else
       {
@@ -453,6 +470,7 @@ namespace ECS2
     //ECS *ecs_;
     //archetype_t arch_; //this is 'current_archetype_t_'
     size_t ecs_num_archetypes_; // cache the number of archetypes
+    archetype_t calculated_archetype_t_;
     std::vector<Archetype *> archetypes_;
 
     size_t ArchetypesSize()
@@ -553,9 +571,11 @@ namespace ECS2
     {
       // Before we begin, see if we need to recalculate.
       size_t num_archetypes = ecs_->NumArchetypes();
-      if (ecs_num_archetypes_ != num_archetypes)
+      if (ecs_num_archetypes_ != num_archetypes ||
+          calculated_archetype_t_ != current_archetype_t_)
       {
         ecs_num_archetypes_ = num_archetypes;
+        calculated_archetype_t_ = current_archetype_t_;
         std::cout << "ECS2 Query Execute, recalculating membership..." << std::endl;
         // need to recalculate all the subtypes we could be
         ecs_->GetSuperArchetypes(current_archetype_t_, &archetypes_);
@@ -575,6 +595,7 @@ namespace ECS2
     Query(ECS2 *ecs) : QueryBase<Query, ECS2, Archetype>(ecs)
     {
       ecs_num_archetypes_ = 0; // this will update on first execute.
+      calculated_archetype_t_ = 0;
     }
     
     template <typename T>

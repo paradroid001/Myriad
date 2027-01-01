@@ -3,6 +3,7 @@
 
 #include <cstdint> //uint64+t, uint8_t
 #include <cstddef> //size_t
+#include <cassert>
 #include <string> //std::string
 #include <set> //std::set
 #include <vector>
@@ -68,15 +69,21 @@ namespace ECSTech
             std::unordered_map<archetype_t, ArchetypeType> archetype_map_;
             // Array of component type pow^2 to component metadata
             ComponentMeta component_types_[MAX_COMPONENT_TYPES];
+            bool component_types_registered_[MAX_COMPONENT_TYPES] = {};
+
+            static component_type_id_t NextComponentTypeID()
+            {
+                static size_t next_component_type_id = 0;
+                assert(next_component_type_id < MAX_COMPONENT_TYPES);
+                return static_cast<component_type_id_t>(
+                    next_component_type_id++);
+            }
 
             template <class ComponentType>
-            int GetOrCreateComponentTypeID()
+            component_type_id_t GetOrCreateComponentTypeID()
             {
-                // This is a postincrement, so the first s_componentId will (correctly) be zero.
-                static int s_componentId = this->current_component_type_id_++;
-                // Let's not do powers of 2, do that only for archetypes
-                //  return 1 << (s_componentId - 1);
-                // Let zero be a valid component id, i.e. a component mask of 2^0 = 0x001
+                static component_type_id_t s_componentId =
+                    NextComponentTypeID();
                 return s_componentId;
             }
 
@@ -125,7 +132,7 @@ namespace ECSTech
 
             // This has to be public so the Iterator can acces it, unless
             // we do some interesting stuff with friend classes.
-            size_t GetSuperArchetypes(archetype_t archetype, std::vector<Archetype *> *result)
+            size_t GetSuperArchetypes(archetype_t archetype, std::vector<ArchetypeType *> *result)
             {
                 return derived()->GetSuperArchetypes(archetype, result);
             }

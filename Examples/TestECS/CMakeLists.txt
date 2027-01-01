@@ -53,3 +53,5 @@ foreach(EXECUTABLE_NAME IN ITEMS TestECS TestGameECS)
         )
     endif()
 endforeach()
+
+add_subdirectory(tests)

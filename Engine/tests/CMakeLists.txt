@@ -1,6 +1,9 @@
 add_executable(EngineTests
     MyrIDMap.test.cpp
     MyrIDArray.test.cpp
+    Vector2.test.cpp
+    Vector2i.test.cpp
+    s8.test.cpp
 )
 
 target_include_directories(EngineTests PRIVATE
