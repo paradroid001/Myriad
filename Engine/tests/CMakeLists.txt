@@ -1,30 +1,17 @@
-add_executable(MyrIDMapTests
+add_executable(EngineTests
     MyrIDMap.test.cpp
-)
-
-target_include_directories(MyrIDMapTests PRIVATE
-    "${CMAKE_CURRENT_SOURCE_DIR}/../src"
-    "${CMAKE_CURRENT_SOURCE_DIR}/../include"
-)
-
-target_link_libraries(MyrIDMapTests PRIVATE
-    Catch2::Catch2WithMain
-)
-
-add_test(NAME MyrIDMapTests COMMAND MyrIDMapTests)
-
-add_executable(MyrIDArrayTests
     MyrIDArray.test.cpp
 )
 
-target_include_directories(MyrIDArrayTests PRIVATE
+target_include_directories(EngineTests PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/../src"
     "${CMAKE_CURRENT_SOURCE_DIR}/../include"
 )
 
-target_link_libraries(MyrIDArrayTests PRIVATE
+target_link_libraries(EngineTests PRIVATE
     Catch2::Catch2WithMain
     MyriadEngine
 )
 
-add_test(NAME MyrIDArrayTests COMMAND MyrIDArrayTests)
+include(Catch)
+catch_discover_tests(EngineTests)

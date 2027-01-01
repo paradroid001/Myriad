@@ -1,15 +1,13 @@
-#ifndef _MYRIAD_ASSET_MYRASSETMANAGER_H_
-#define _MYRIAD_ASSET_MYRASSETMANAGER_H_
-
-#include "myriad.h" //AssetManager, Texture2D, Font Interfaces
-
-#include "asset/FontProvider.h"
-#include "asset/Texture2DProvider.h"
-
-#include "core/MyrContainers.h" //MyrIDSource, MyrIDMap
+#ifndef _MYRIAD_ASSET_ASSETMANAGER_H_
+#define _MYRIAD_ASSET_ASSETMANAGER_H_
 
 #include <string>
 #include <unordered_map>
+
+#include "myriad.h" //AssetManager, Texture2D, Font Interfaces
+#include "asset/FontProvider.h"
+#include "asset/Texture2DProvider.h"
+#include "core/MyrContainers.h" //MyrIDSource, MyrIDMap
 
 namespace Myriad
 {
@@ -35,7 +33,7 @@ namespace Myriad
     typedef std::unordered_map<std::string, FontHandle_t> MapPath2FontHandle_T;
     */
 
-    class MyrAssetManager : public AssetManager
+    class AssetManager : public IAssetManager
     {
       private:
         // Allocator<Texture2D, TypeAllocatorDynamic<Texture2D>>
@@ -61,18 +59,13 @@ namespace Myriad
         // be as small as possibe when we pass to the renderer.
         std::unordered_map<AssetID_t, Asset *> map_id_to_asset_;
 
-        // The arrays live here. Actually no, they should live in the
-        // texture and font providers.
-        Texture2D textures_[MAX_TEXTURES];
-        Font fonts_[MAX_FONTS];
-
         MyrIDSource id_gen_; // a source for generating unique ids for assets
         std::shared_ptr<FontProvider> font_provider_;
         std::shared_ptr<Texture2DProvider> texture2d_provider_;
 
       public:
-        MyrAssetManager();
-        ~MyrAssetManager();
+        AssetManager();
+        ~AssetManager();
 
         AssetID_t GenerateID() override
         {
@@ -80,7 +73,7 @@ namespace Myriad
         }
 
         Texture2D GetTexture(std::string path) override;
-        Asset *GetFont(std::string path) override;
+        Font GetFont(std::string path) override;
 
         virtual std::shared_ptr<AssetProvider> GetTextureProvider() override
         {

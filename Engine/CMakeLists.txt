@@ -48,17 +48,14 @@ target_sources(${PROJECT_NAME} PRIVATE
     src/gfx/Renderer.cpp
     src/gfx/RendererProviderRaylib.cpp
     src/gfx/Window.cpp
-    src/gfx/Window.h
+    #src/gfx/Window.h
     src/gfx/WindowProviderRaylib.cpp
     # IO
     src/io/ILogger.cpp
     src/io/BasicLogger.cpp
-    #src/io/s5.cpp
     # ASSET
-    src/asset/MyrAssetManager.cpp
-    #src/asset/MyrTexture2D.cpp
+    src/asset/AssetManager.cpp
     src/asset/Texture2DProviderRaylib.cpp
-    #src/asset/MyrFont.cpp
     src/asset/FontProviderRaylib.cpp
 
 )
@@ -110,8 +107,6 @@ if(NOT MINGW AND NOT EMSCRIPTEN)
         endif()
     " COMPONENT ${MYRIAD_ENGINE_INSTALL_COMPONENT})
 endif()
-
-enable_testing()
 
 # Catch2 unit tests for Engine
 if(NOT TARGET Catch2::Catch2WithMain)

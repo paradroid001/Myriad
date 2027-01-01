@@ -10,7 +10,7 @@ namespace Myriad
     class FontProvider : public AssetProvider
     {
       public:
-        FontProvider(AssetManager *asset_manager) : AssetProvider(asset_manager)
+        FontProvider(IAssetManager *asset_manager) : AssetProvider(asset_manager)
         {
         }
         virtual ~FontProvider() {}; // todo I hate this.
@@ -19,7 +19,12 @@ namespace Myriad
         virtual AssetID_t Load(const std::string path) = 0;
         virtual bool Unload(AssetID_t id) = 0;
 
+        // Font provider specific override (returns Font* instead of Asset*)
+        virtual Font *GetAsset(AssetID_t id) = 0;
+
+        //Font Provider Specific
         virtual void *GetFontPtr(AssetID_t) = 0;
+        
     };
 } // namespace Myriad
 

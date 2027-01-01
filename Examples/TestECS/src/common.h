@@ -35,7 +35,7 @@ struct TestRect
 
 struct Text
 {
-  std::string text;
+  char text[16];
   Myriad::MyrColour colour;
   unsigned int font_index;
 };

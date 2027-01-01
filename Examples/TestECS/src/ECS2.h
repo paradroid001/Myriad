@@ -180,6 +180,21 @@ namespace ECS2
     }
     ECS2() : ECS2(DEFAULT_MAX_ENTITIES) {}
 
+
+    // TODO: check if this is true:
+    // Any ID less than max_entities_ is valid.
+    bool IsValidID(entity_id_t id)
+    {
+      return id < max_entities_;
+    }
+    // TODO check if this is true:
+    // An entity exists if its ID is
+    // less than the current entity ID counter.
+    bool Exists(entity_id_t id)
+    {
+      return id < current_entity_id_;
+    }
+
     size_t GetSuperArchetypes(archetype_t archetype, std::vector<Archetype *> *result)
     {
       result->clear();
@@ -212,8 +227,12 @@ namespace ECS2
       {
         new_eid = current_entity_id_++;
       }
-      entity_index_[new_eid] = 0; // empty archetype.
-      num_entities_++;
+      if (IsValidID(new_eid))
+      {
+        entity_index_[new_eid] = 0; // empty archetype.
+        num_entities_++;
+      }
+      // If new_eid is not valid, creators can check using IsValidID(new_eid) and handle accordingly.
       return new_eid;
     }
 
@@ -573,7 +592,6 @@ namespace ECS2
     // Would be good to return an iterator, ready to go.
     std::set<entity_id_t> &Execute()
     {
-
       return current_archetype_->entities_;
     }
   };

@@ -15,14 +15,14 @@ namespace Myriad
     class RendererProviderRaylib : public IRendererProvider
     {
       protected:
-        std::shared_ptr<AssetManager> assets_;
+        std::shared_ptr<IAssetManager> assets_;
         std::shared_ptr<Texture2DProviderRaylib> texture2d_provider_;
         std::shared_ptr<FontProviderRaylib> font_provider_;
         
 
       public:
         RendererProviderRaylib(
-            std::shared_ptr<AssetManager> asset_manager);
+            std::shared_ptr<IAssetManager> asset_manager);
         virtual ~RendererProviderRaylib() override;
 
         // Interface Methods (IProvider)

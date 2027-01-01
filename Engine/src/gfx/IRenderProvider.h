@@ -8,7 +8,7 @@ namespace Myriad
     class IRendererProvider : public IProvider, public IRenderer
     {
       protected:
-        std::shared_ptr<AssetManager> assets_;
+        std::shared_ptr<IAssetManager> assets_;
       public:
         virtual ~IRendererProvider() = 0;
         // Interface Methods (IProvider)

@@ -103,6 +103,16 @@ namespace ECSTech
                 delete[] entity_index_;
             }
 
+            // Is an id a possible valid entity ID?
+            bool IsValidID(entity_id_t id)
+            {
+                return derived()->IsValidID(id);
+            }
+            bool Exists(entity_id_t id)
+            {
+                return derived()->Exists(id);
+            }
+
             size_t Count()
             {
             return num_entities_;

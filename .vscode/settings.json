@@ -1,6 +1,6 @@
 {
   "cmake.configureOnOpen": false,
-  "cmake.sourceDirectory": "/workspaces/Myriad",
+  "cmake.sourceDirectory": "${workspaceFolder}",
   "files.associations": {
     "*.json": "json",
     "iostream": "cpp",
@@ -88,7 +88,7 @@
   //Build directory naming is based on the buildkit and variant.
   "cmake.buildDirectory": "${workspaceFolder}/build/${buildKit}/${buildType}",
   //Copy compile commands to the central location referenced below
-  "cmake.copyCompileCommands": "${workspaceFolder}/compile_commands.json",
+  "cmake.copyCompileCommands": "compile_commands.json",
   "cmake.autoSelectActiveFolder": true,
   "cmake.debugConfig": {
     "miDebuggerPath": "/usr/bin/gdb",
@@ -110,18 +110,33 @@
       }
     ]
   },
-  "cmake.options.statusBarVisibility": "compact",
   "C_Cpp.default.cStandard": "c17",
   "C_Cpp.default.cppStandard": "c++17",
   "C_Cpp.default.compilerPath": "/usr/bin/gcc",
   "C_Cpp.default.compileCommands": "${workspaceFolder}/compile_commands.json",
   "C_Cpp.default.includePath": [
-    "${workspaceFolder}/Engine/src",
-    "${workspaceFolder}/Test"
+    "../Engine/src",
+    "../Test"
   ],
   "C_Cpp.default.intelliSenseMode": "linux-gcc-x64",
   "workbench.colorTheme": "Sapphire (Dim)",
   "buildcrate.target": "TestGameECS",
   "buildcrate.project": "myriad",
-  "buildcrate.kit": "linux-gcc-12.2.0"
+  "buildcrate.kit": "linux-gcc-12.2.0",
+  "cmake.options.advanced": {
+    "build": {
+      "statusBarVisibility": "inherit",
+      "inheritDefault": "visible"
+    },
+    "launch": {
+      "statusBarVisibility": "inherit",
+      "inheritDefault": "visible"
+    },
+    "debug": {
+      "statusBarVisibility": "inherit",
+      "inheritDefault": "visible"
+    }
+  },
+  "cmake.additionalBuildProblemMatchers": [
+  ]
 }

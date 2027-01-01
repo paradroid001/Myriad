@@ -1,0 +1,29 @@
+{
+  "stages": [
+    {
+      "name": "Configure",
+      "command": [
+        "cmake",
+        "-S",
+        "${BUILDCRATE_SOURCE_DIR}",
+        "-B",
+        "${BUILDCRATE_BUILD_DIR}",
+        "-DCMAKE_BUILD_TYPE=Debug",
+        "-DCMAKE_INSTALL_PREFIX=${BUILDCRATE_BUILD_DIR}",
+        "-DCMAKE_C_COMPILER=/usr/bin/gcc",
+        "-DCMAKE_CXX_COMPILER=/usr/bin/g++"
+      ]
+    },
+    {
+      "name": "Build TestGame target",
+      "command": [
+        "cmake",
+        "--build",
+        "${BUILDCRATE_BUILD_DIR}",
+        "--parallel",
+        "--target",
+        "TestGame"
+      ]
+    }
+  ]
+}

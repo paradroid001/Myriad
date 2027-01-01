@@ -20,7 +20,7 @@ namespace Myriad
         std::unordered_map<AssetID_t, ::Texture2D> textures_;
 
       public:
-        Texture2DProviderRaylib(AssetManager *asset_manager);
+        Texture2DProviderRaylib(IAssetManager *asset_manager);
         ~Texture2DProviderRaylib();
 
         // Texture2DProvider overrides
@@ -29,7 +29,7 @@ namespace Myriad
         AssetID_t Load(const std::string path) override;
         bool Unload(AssetID_t id) override;
 
-        virtual Texture2D *GetTexAsset(AssetID_t id) override;
+        virtual Texture2D *GetAsset(AssetID_t id) override;
         void *GetTexPtr(AssetID_t id) override;
     };
 } // namespace Myriad

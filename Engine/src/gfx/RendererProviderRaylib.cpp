@@ -12,7 +12,7 @@
 namespace Myriad
 {
     RendererProviderRaylib::RendererProviderRaylib(
-        std::shared_ptr<AssetManager> asset_manager) : assets_(asset_manager)
+        std::shared_ptr<IAssetManager> asset_manager) : assets_(asset_manager)
     {
         //Compile time casts of shared_ptr, since I absolutely know the asset manager
         //holds the right types (Texture2DProviderRaylib and FontProviderRaylib)

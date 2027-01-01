@@ -2,8 +2,8 @@
 
 #include "EngineTypes.h" //GameEngine, GameEngineConfig, MyrGameApplication
 #include "UtilTypes.h"   //MyrTimer, MyrRandom
+#include "asset/AssetManager.h"
 
-#include "asset/MyrAssetManager.h"
 #include "gfx/Renderer.h"
 #include "gfx/Window.h"
 #include "io/Logging.h"
@@ -19,7 +19,7 @@ namespace Myriad
         is_shutdown_ = false;
         window_opened_ = false;
 
-        assets_ = std::make_shared<MyrAssetManager>();
+        assets_ = std::make_shared<AssetManager>();
         // We need the myriad namespace here because we defined
         // methods with the same names as these classes.
         window_ = new Myriad::Window();

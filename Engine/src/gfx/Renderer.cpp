@@ -9,7 +9,7 @@ namespace Myriad
 {
     IRenderer::~IRenderer() {} // define ~IRenderer
 
-    Renderer::Renderer(std::shared_ptr<AssetManager> sp_asset_manager)
+    Renderer::Renderer(std::shared_ptr<IAssetManager> sp_asset_manager)
         : IRenderer()
     {
         // We provide the AssetManager to the renderer.

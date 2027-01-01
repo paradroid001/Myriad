@@ -14,7 +14,38 @@ namespace Myriad
         virtual bool Shutdown() = 0;
     };
 
+    class AssetProvider; // fwd declarre
     class Asset; // fwd declare
+    class Texture2D; // fwd declare
+    class Font; // fwd declare
+
+    class MYR_API IAssetManager
+    {
+      public:
+        IAssetManager() = default;
+        virtual ~IAssetManager() = 0;
+        virtual AssetID_t GenerateID() = 0;
+        // These are not the correct fn signatures.
+        // We actually want the ones below, but lets
+        // just start with this, and once we have
+        // allocators and the ability to return
+        // ids, we can change the interface to be more correct.
+
+        virtual Texture2D GetTexture(std::string path) = 0;
+        virtual Font GetFont(std::string path) = 0;
+
+        virtual std::shared_ptr<AssetProvider> GetTextureProvider() = 0;
+        virtual std::shared_ptr<AssetProvider> GetFontProvider() = 0;
+
+        // virtual TexHandle_T GetTexture(std::string path) = 0;
+        // virtual void *GetTexturePointer(MYR_ID_t handle) = 0;
+        // virtual void ReleaseTexture(TexHandle_T) = 0;
+        // virtual FontHandle_T GetFont(std::string path) = 0;
+        // virtual void *GetFontPointer(MYR_ID_t handle) = 0;
+        // virtual void ReleaseFont(FontHandle_T) = 0;
+    };
+    inline IAssetManager::~IAssetManager() = default; // define ~AssetManager
+
 
     class MYR_API IRenderer
     {

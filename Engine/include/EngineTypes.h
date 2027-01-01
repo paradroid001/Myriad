@@ -3,7 +3,7 @@
 
 #include "EngineConfig.h"
 
-#include "AssetTypes.h"     //AssetManager
+#include "AssetTypes.h"     //IAssetManager
 #include "CoreTypes.h"      //windowconfig
 #include "InterfaceTypes.h" //IRenderer, IWindow
 #include "UtilTypes.h"      //MyrTimer, MyrRandom
@@ -119,7 +119,7 @@ namespace Myriad
       protected:
         GameEngineConfig config_;
 
-        std::shared_ptr<AssetManager> assets_;
+        std::shared_ptr<IAssetManager> assets_;
         IWindow *window_;
         IRenderer *renderer_;
 
@@ -140,7 +140,7 @@ namespace Myriad
         GameEngine();
         ~GameEngine();
 
-        AssetManager &Assets() { return *assets_; }
+        IAssetManager &Assets() { return *assets_; }
         IWindow &Window() { return *window_; }
         IRenderer &Renderer() { return *renderer_; }
 
@@ -179,7 +179,7 @@ namespace Myriad
         //  See GameEngine::GameEngine() - this used to be done in
         //  GameEngine::Init() but that was too late.
         GameEngine &engine;
-        AssetManager &assets;
+        IAssetManager &assets;
 
         MyrGameApplication();
         virtual ~MyrGameApplication();

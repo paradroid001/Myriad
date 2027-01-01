@@ -10,7 +10,7 @@
 namespace Myriad
 {
     Texture2DProviderRaylib::Texture2DProviderRaylib(
-        AssetManager *asset_manager)
+        IAssetManager *asset_manager)
         : Texture2DProvider(asset_manager)
     {
         // Help stop map churn at the expense of
@@ -92,7 +92,7 @@ namespace Myriad
         return false;
     }
 
-    Texture2D *Texture2DProviderRaylib::GetTexAsset(AssetID_t id)
+    Texture2D *Texture2DProviderRaylib::GetAsset(AssetID_t id)
     {
         if (textures_.count(id) == 1)
         {

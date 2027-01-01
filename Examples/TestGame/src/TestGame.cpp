@@ -35,8 +35,9 @@ void TestGame::Start()
   MYR_TRACE("Tex is %d: %x\n", tex.GetID(), tex.GetDataPtr());
   textures[0] = tex.GetID();
 
-  fonts[0] = assets.GetFont("shared/res/dejavu.fnt");
-  MYR_TRACE("Font is %d: %x\n", fonts[0]->GetID(), fonts[0]->GetDataPtr());
+  Myriad::Font fnt = assets.GetFont("shared/res/dejavu.fnt");
+  fonts[0] = fnt.GetID();
+  MYR_TRACE("Font is %d: %x\n", fonts[0], fnt.GetDataPtr());
 
   events.Subscribe<TestGame>((Myriad::EventPrimaryType_t)1, (Myriad::EventSubType_t)1, this, &TestGame::MyCallback);
 }
@@ -139,8 +140,8 @@ void TestGame::Render()
 
   stats_str_.str("");
   stats_str_ << "Frame Time: " << engine_.GetFrameElapsedMS() << "ms";
-  engine_.Renderer().DrawText(fonts[0]->GetID(), stats_str_.str(), {300, 500}, 40, {0, 0, 0, 255}); // black text
+  engine_.Renderer().DrawText(fonts[0], stats_str_.str(), {300, 500}, 40, {0, 0, 0, 255}); // black text
   stats_str_.str("");
   stats_str_ << "Num Objects: " << positions.Size() << "/ Last ID Used: " << last_id_used_;
-  engine_.Renderer().DrawText(fonts[0]->GetID(), stats_str_.str(), {300, 530}, 20, {0, 0, 0, 255}); // black text
+  engine_.Renderer().DrawText(fonts[0], stats_str_.str(), {300, 530}, 20, {0, 0, 0, 255}); // black text
 }

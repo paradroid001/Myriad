@@ -17,7 +17,7 @@ namespace Myriad
         std::unique_ptr<IRendererProvider> renderer_provider_;
 
       public:
-        Renderer(std::shared_ptr<AssetManager> sp_asset_manager);
+        Renderer(std::shared_ptr<IAssetManager> sp_asset_manager);
         virtual ~Renderer();
         virtual void ClearBackground(MyrColour colour) override;
         virtual void BeginFrame() override;

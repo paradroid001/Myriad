@@ -1,6 +1,6 @@
 #include "myriad.h"
 
-#include "asset/MyrAssetManager.h"
+#include "asset/AssetManager.h"
 #include "io/Logging.h"
 
 #include <memory> //shared pointer
@@ -11,9 +11,9 @@
 
 namespace Myriad
 {
-    MyrAssetManager::MyrAssetManager()
+    AssetManager::AssetManager() : IAssetManager()
     {
-        MYR_CORE_INFO("MyrAsset Manager Constructed");
+        MYR_CORE_INFO("AssetManager Constructed");
 
         map_path_to_id_.clear();
         map_id_to_asset_.clear();
@@ -21,47 +21,52 @@ namespace Myriad
         font_provider_ = std::make_shared<FontProviderRaylib>(this);
         texture2d_provider_ = std::make_shared<Texture2DProviderRaylib>(this);
     }
-    MyrAssetManager::~MyrAssetManager()
+    AssetManager::~AssetManager()
     {
-        MYR_CORE_INFO("MyrAsset Manager Destructing");
+        MYR_CORE_INFO("AssetManager Destructing");
         font_provider_->Shutdown();
         texture2d_provider_->Shutdown();
-        int count = 0;
-        for (auto it : map_id_to_asset_)
-        {
-            MYR_CORE_TRACE("Deleting Asset %d: %x", it.first, it.second);
-            // free each asset
-            // TODO: Actually the asset is freed in the TextureProviderRaylib
-            //       It wasn't 'newed' - so when erase was called
-            //                           it ceased to be.
-            // delete it.second;
-            count += 1;
-        }
-        MYR_CORE_INFO("MyrAsset Manager Destructed, %d assets freed.", count);
+        MYR_CORE_INFO("MyrAsset Manager Destructed");
     }
 
-    Texture2D MyrAssetManager::GetTexture(std::string path)
+    Texture2D AssetManager::GetTexture(std::string path)
     {
         // Implementation for getting a texture
-        // TODO nothing here yet for caching against path
+
+        // First, check against the cache to see if this texture is already loaded
+        if (map_path_to_id_.find(path) != map_path_to_id_.end())
+        {
+            AssetID_t id = map_path_to_id_[path];
+            Texture2D *tex = static_cast<Texture2D *>(map_id_to_asset_[id]);
+            return *tex;
+        }
+
+        // If not found in cache, load it using the texture provider
         AssetID_t id = texture2d_provider_->Load(path);
         if (id != MYRIAD_INVALID_ID)
         {
             void *tex_ptr = texture2d_provider_->GetTexPtr(id);
-            if (tex_ptr == nullptr)
+            if (tex_ptr != nullptr)
             {
-                MYR_CORE_ERROR(
-                    "Texture provider returned invalid pointer for texture {0}",
-                    path.c_str());
+                Texture2D *tex = texture2d_provider_->GetAsset(id);
+                if (tex != nullptr)
+                {
+                    map_id_to_asset_[id] = tex;
+                    map_path_to_id_[path] = id;
+                    return *tex;
+                }
+                else
+                {   
+                    MYR_CORE_ERROR(
+                        "Texture provider returned invalid asset for texture %s",
+                        path.c_str());
+                }
             }
             else
             {
-                // Make Texture2D instead of Asset.
-                // I don't think I want to do this in maps.
-                Texture2D *tex = texture2d_provider_->GetTexAsset(id);
-                map_id_to_asset_[id] = tex;
-                map_path_to_id_[path] = id;
-                return *tex;
+                 MYR_CORE_ERROR(
+                    "Texture provider returned invalid pointer for texture %s",
+                    path.c_str());
             }
         }
         else
@@ -72,36 +77,49 @@ namespace Myriad
         return Texture2D(MYRIAD_INVALID_ID, path, nullptr);
     }
 
-    Asset *MyrAssetManager::GetFont(std::string path)
+    Font AssetManager::GetFont(std::string path)
     {
         // Implementation for getting a font
         // First check and see if this font is already loaded (at this path)
         if (map_path_to_id_.find(path) != map_path_to_id_.end())
         {
             AssetID_t id = map_path_to_id_[path];
-            return map_id_to_asset_[id];
+            Font *font = static_cast<Font *>(map_id_to_asset_[id]);
+            return *font;
         }
 
         AssetID_t id = font_provider_->Load(path);
         if (id != MYRIAD_INVALID_ID)
         {
             void *font_ptr = font_provider_->GetFontPtr(id);
-            if (font_ptr == nullptr)
+            if (font_ptr != nullptr)
             {
-                MYR_CORE_ERROR(
-                    "Font provider returned invalid pointer for font {0}",
-                    path.c_str());
-                return nullptr;
+                Font *font = font_provider_->GetAsset(id);
+                if (font != nullptr)
+                {
+                    map_id_to_asset_[id] = font;
+                    map_path_to_id_[path] = id;
+                    return *font;
+                }
+                else
+                {
+                    MYR_CORE_ERROR(
+                        "Font provider returned invalid asset for font %s",
+                        path.c_str());
+                }
             }
-            map_id_to_asset_[id] = new Asset(id, path, font_ptr);
-            map_path_to_id_[path] = id;
-            return map_id_to_asset_[id];
+            else
+            {
+                 MYR_CORE_ERROR(
+                    "Font provider returned invalid pointer for font %s",
+                    path.c_str());
+            }
         }
         else
         {
             MYR_CORE_ERROR("Failed to load font %s", path.c_str());
-            return nullptr;
         }
+        return Font(MYRIAD_INVALID_ID, path, nullptr);
     }
 
     /*

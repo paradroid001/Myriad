@@ -1,14 +1,11 @@
 #include "asset/FontProviderRaylib.h"
-
 #include "io/Logging.h"
-
 #include "raylib.h"
-
 #include <string>
 
 namespace Myriad
 {
-    FontProviderRaylib::FontProviderRaylib(AssetManager *asset_manager)
+    FontProviderRaylib::FontProviderRaylib(IAssetManager *asset_manager)
         : FontProvider(asset_manager)
     {
     }
@@ -21,11 +18,12 @@ namespace Myriad
     {
         MYR_CORE_INFO("FontProviderRaylib: Shutting down.");
         int count = 0;
+        // Unload all the raylib fonts
         while (!fonts_.empty())
         {
             auto it = fonts_.begin();
-            // Unload by id
-            Unload(it->first);
+            // Unload by id, returns false if font didnt exist
+            if (Unload(it->first))
             count += 1;
         }
         fonts_.clear();
@@ -47,11 +45,17 @@ namespace Myriad
         else
         {
             MYR_CORE_INFO("FontProviderRaylib: Loaded font %s", path.c_str());
+            //Get a new id
             newid = asset_manager_->GenerateID();
+            //Store the font
             fonts_[newid] = font_;
+            // Store the font asset.
+            font_assets_[newid] = Font(newid, path, static_cast<void *>(&fonts_[newid]));
+            
         }
         return newid;
     }
+
     bool FontProviderRaylib::Unload(AssetID_t id)
     {
         if (fonts_.count(id) == 1)
@@ -60,10 +64,21 @@ namespace Myriad
             ::UnloadFont(font);
             MYR_CORE_TRACE("Unloaded font %d", id);
             fonts_.erase(id);
+            font_assets_.erase(id);
             return true;
         }
         // The font didn't exist
         return false;
+    }
+
+    Font *FontProviderRaylib::GetAsset(AssetID_t id)
+    {
+        if (fonts_.count(id) == 1)
+        {
+            return &font_assets_[id];
+        }
+        MYR_CORE_ERROR("Font with id %d not found", id);
+        return nullptr;
     }
 
     void *FontProviderRaylib::GetFontPtr(AssetID_t id)

@@ -3,7 +3,7 @@
 
 #include "myriad.h"
 
-#include "asset/MyrAssetManager.h"
+#include "asset/AssetManager.h"
 #include "gfx/Renderer.h"
 #include "gfx/Window.h"
 #include "io/Logging.h"

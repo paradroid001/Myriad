@@ -117,7 +117,7 @@ class TestECS : public Myriad::MyrGameApplication
 {
 private:
   Myriad::AssetID_t textures[5];
-  Myriad::Asset *fonts[5];
+  Myriad::AssetID_t fonts[5];
   Myriad::MyrIDArray<Movement, MAX_OBJECTS> positions;
 
   std::stringstream stats_str_;

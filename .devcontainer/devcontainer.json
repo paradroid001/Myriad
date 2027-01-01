@@ -3,7 +3,7 @@
 {
   "name": "myriad_engine_dev",
   // Or use a Dockerfile or Docker Compose file. More info: https://containers.dev/guide/dockerfile
-  "image": "myriad_dev",
+  "image": "buildcrate-slim",
   //"runArgs": ["--dns=8.8.8.8", "--dns=1.1.1.1"],
   "customizations": {
     "vscode": {

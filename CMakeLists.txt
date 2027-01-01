@@ -1,5 +1,6 @@
 cmake_minimum_required(VERSION "3.18.4")
 project("Myriad")
+enable_testing()
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_VERBOSE_MAKEFILE TRUE)
 set(CXX_STANDARD 17)
