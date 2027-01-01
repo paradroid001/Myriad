@@ -1,21 +1,23 @@
 #include <memory> //make_shared
 
 #include "io/Logging.h"
-#include "myriad.h" //Texture2D
+#include "myriad.h" //Texture2D, AssetManager
 
 #include "gfx/RendererProviderRaylib.h"
 
-#include "asset/Texture2DProviderRaylib.h" //Texture2DProviderRaylin
+// For when we pull fonts and textures out of the asset manager
+#include "asset/Texture2DProviderRaylib.h"
+#include "asset/FontProviderRaylib.h"
 
 namespace Myriad
 {
     RendererProviderRaylib::RendererProviderRaylib(
-        std::shared_ptr<Texture2DProviderRaylib> tex_provider)
+        std::shared_ptr<AssetManager> asset_manager) : assets_(asset_manager)
     {
-        // NOTE: We assume if you're using the raylib
-        //       renderer provider, you'd be passed a
-        //       raylib texture provider.
-        texture2d_provider_ = tex_provider;
+        //Compile time casts of shared_ptr, since I absolutely know the asset manager
+        //holds the right types (Texture2DProviderRaylib and FontProviderRaylib)
+        texture2d_provider_ = std::static_pointer_cast<Texture2DProviderRaylib>(assets_->GetTextureProvider());
+        font_provider_= std::static_pointer_cast<FontProviderRaylib>(assets_->GetFontProvider());
         MYR_CORE_TRACE("Render Provider Raylib constructed");
     }
     RendererProviderRaylib::~RendererProviderRaylib()
@@ -53,6 +55,7 @@ namespace Myriad
     void RendererProviderRaylib::DrawTexture(AssetID_t tex_asset, Vector2 pos,
                                              MyrColour colour)
     {
+        
         ::Texture2D *texptr = static_cast<::Texture2D *>(
             texture2d_provider_->GetTexPtr(tex_asset));
         if (texptr == nullptr)
@@ -82,16 +85,19 @@ namespace Myriad
                          (Color){colour.r, colour.b, colour.g, colour.a});
     }
 
-    void RendererProviderRaylib::DrawText(Asset *font, std::string text,
+    void RendererProviderRaylib::DrawText(AssetID_t font_asset_id, std::string text,
                                           Vector2 pos, int size,
                                           MyrColour colour)
     {
-        if (font == nullptr)
+        
+        ::Font *fontptr = static_cast<::Font *>(font_provider_->GetFontPtr(font_asset_id));
+        if (fontptr == nullptr)
         {
             MYR_CORE_ERROR("Attempted to draw text with a null font");
             return;
         }
-        ::Font *fontptr = static_cast<::Font *>(font->GetDataPtr());
+        
+        //(font->GetDataPtr());
         ::DrawTextEx(*fontptr, text.c_str(), {pos.x, pos.y}, size, 1,
                      (Color){colour.r, colour.b, colour.g, colour.a});
     }

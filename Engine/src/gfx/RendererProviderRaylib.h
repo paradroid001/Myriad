@@ -7,18 +7,22 @@
 #include "gfx/IRenderProvider.h"
 
 #include "asset/Texture2DProviderRaylib.h"
-#include "raylib.h"
+#include "asset/FontProviderRaylib.h"
+//#include "raylib.h"
 
 namespace Myriad
 {
     class RendererProviderRaylib : public IRendererProvider
     {
       protected:
+        std::shared_ptr<AssetManager> assets_;
         std::shared_ptr<Texture2DProviderRaylib> texture2d_provider_;
+        std::shared_ptr<FontProviderRaylib> font_provider_;
+        
 
       public:
         RendererProviderRaylib(
-            std::shared_ptr<Texture2DProviderRaylib> tex_provider);
+            std::shared_ptr<AssetManager> asset_manager);
         virtual ~RendererProviderRaylib() override;
 
         // Interface Methods (IProvider)
@@ -39,7 +43,7 @@ namespace Myriad
                                  MyrColour colour) override;
         virtual void DrawTexture(AssetID_t tex_asset, Rect2D rect, Vector2 pos,
                                  MyrColour colour) override;
-        virtual void DrawText(Asset *font, std::string text, Vector2 pos,
+        virtual void DrawText(AssetID_t font_asset_id, std::string text, Vector2 pos,
                               int size, MyrColour colour) override;
     };
 } // namespace Myriad

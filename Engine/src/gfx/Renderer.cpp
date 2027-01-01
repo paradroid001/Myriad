@@ -12,13 +12,10 @@ namespace Myriad
     Renderer::Renderer(std::shared_ptr<AssetManager> sp_asset_manager)
         : IRenderer()
     {
-        // If the engine config is raylib,
-        // then provide this.
-        // Have to assume a Texture2DProviderRaylib is going to
-        // have been made if a RenderProviderRaylib is being made.
+        // We provide the AssetManager to the renderer.
+        // The renderer will extract the necessary providers from it.
         renderer_provider_ = std::make_unique<RendererProviderRaylib>(
-            std::static_pointer_cast<Texture2DProviderRaylib>(
-                sp_asset_manager->GetTextureProvider()));
+            sp_asset_manager);
     }
 
     Renderer::~Renderer()
@@ -75,10 +72,10 @@ namespace Myriad
             renderer_provider_->DrawTexture(tex_asset, rect, pos, colour);
     }
 
-    void Renderer::DrawText(Asset *font, std::string text, Vector2 pos,
+    void Renderer::DrawText(AssetID_t font_asset_id, std::string text, Vector2 pos,
                             int size, MyrColour colour)
     {
         if (renderer_provider_)
-            renderer_provider_->DrawText(font, text, pos, size, colour);
+            renderer_provider_->DrawText(font_asset_id, text, pos, size, colour);
     }
 } // namespace Myriad

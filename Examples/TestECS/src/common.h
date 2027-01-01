@@ -33,6 +33,13 @@ struct TestRect
   Myriad::MyrColour color;
 };
 
+struct Text
+{
+  std::string text;
+  Myriad::MyrColour colour;
+  unsigned int font_index;
+};
+
 // Define animations for something.
 struct SpriteSheetAnimations
 {

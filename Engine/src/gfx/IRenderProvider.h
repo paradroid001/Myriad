@@ -5,13 +5,11 @@
 
 namespace Myriad
 {
-    class Texture2DProvider; // fwd declare
     class IRendererProvider : public IProvider, public IRenderer
     {
-
+      protected:
+        std::shared_ptr<AssetManager> assets_;
       public:
-        // IRendererProvider(Texture2DProvider *tex_provider) : IProvider() {}
-
         virtual ~IRendererProvider() = 0;
         // Interface Methods (IProvider)
         virtual bool Init() = 0;
@@ -30,7 +28,7 @@ namespace Myriad
                                  MyrColour colour) = 0;
         virtual void DrawTexture(AssetID_t tex_asset, Rect2D rect, Vector2 pos,
                                  MyrColour colour) = 0;
-        virtual void DrawText(Asset *font, std::string text, Vector2 pos,
+        virtual void DrawText(AssetID_t font_asset_id, std::string text, Vector2 pos,
                               int size, MyrColour colour) = 0;
     };
 

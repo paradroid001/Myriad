@@ -6,6 +6,8 @@
   "configurations": [
     {
       "name": "C++ Launch",
+      // REMEMBER: cppdbg means you need to have 
+      // the C++ extension installed.
       "type": "cppdbg",
       "request": "launch",
       "program": "${command:cmake.launchTargetPath}",

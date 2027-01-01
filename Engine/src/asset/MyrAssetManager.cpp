@@ -75,7 +75,13 @@ namespace Myriad
     Asset *MyrAssetManager::GetFont(std::string path)
     {
         // Implementation for getting a font
-        // TODO nothing here yet for caching against path
+        // First check and see if this font is already loaded (at this path)
+        if (map_path_to_id_.find(path) != map_path_to_id_.end())
+        {
+            AssetID_t id = map_path_to_id_[path];
+            return map_id_to_asset_[id];
+        }
+
         AssetID_t id = font_provider_->Load(path);
         if (id != MYRIAD_INVALID_ID)
         {

@@ -32,7 +32,7 @@ namespace Myriad
                                  MyrColour colour) override;
         virtual void DrawTexture(AssetID_t tex_asset, Rect2D rect, Vector2 pos,
                                  MyrColour colour) override;
-        virtual void DrawText(Asset *font, std::string text, Vector2 pos,
+        virtual void DrawText(AssetID_t font_asset_id, std::string text, Vector2 pos,
                               int size, MyrColour colour) override;
     };
 } // namespace Myriad

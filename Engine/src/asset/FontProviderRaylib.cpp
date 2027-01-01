@@ -19,7 +19,7 @@ namespace Myriad
 
     bool FontProviderRaylib::Shutdown()
     {
-        MYR_CORE_INFO("Font Provider Raylib Shutting down.");
+        MYR_CORE_INFO("FontProviderRaylib: Shutting down.");
         int count = 0;
         while (!fonts_.empty())
         {
@@ -30,7 +30,7 @@ namespace Myriad
         }
         fonts_.clear();
         MYR_CORE_INFO(
-            "Font Provider Raylib shutdown complete, %d fonts unloaded", count);
+            "FontProviderRaylib: shutdown complete, %d fonts unloaded", count);
         return true;
     }
 
@@ -38,13 +38,15 @@ namespace Myriad
     {
         AssetID_t newid = MYRIAD_INVALID_ID;
         ::Font font_ = LoadFont(path.c_str());
-        if (font_.texture.id == 0)
+        //Raylib falls back to the default font if the load failed.
+        //So check against that:
+        if (font_.texture.id == ::GetFontDefault().texture.id)
         {
-            MYR_CORE_ERROR("Failed to load font {0}", path.c_str());
+            MYR_CORE_ERROR("FontProviderRaylib: Failed to load font %s", path.c_str());
         }
         else
         {
-            MYR_CORE_INFO("Loaded font {0}", path.c_str());
+            MYR_CORE_INFO("FontProviderRaylib: Loaded font %s", path.c_str());
             newid = asset_manager_->GenerateID();
             fonts_[newid] = font_;
         }
@@ -71,7 +73,7 @@ namespace Myriad
             ::Font *f = &fonts_[id];
             return static_cast<void *>(f);
         }
-        MYR_CORE_ERROR("Font with id {0} not found", id);
+        MYR_CORE_ERROR("Font with id %d not found", id);
         return nullptr;
     }
 } // namespace Myriad

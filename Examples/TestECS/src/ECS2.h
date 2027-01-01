@@ -581,7 +581,7 @@ namespace ECS2
   class System : public SystemBase<System, ECS2, Query>
   {
   public:
-    System(ECS2 *ecs, Query*q) : SystemBase<System, ECS2, Query>(ecs, q) {}
+    System(ECS2 *ecs, Query *q) : SystemBase<System, ECS2, Query>(ecs, q) {}
     
     //std::set<entity_id_t> Entities() { return SystemBase<System, Archetype>::Entities(); }
     

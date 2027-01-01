@@ -1,7 +1,8 @@
 #include "GameEntity.h"
 
-GameEntity::GameEntity(IGameEntityManager &manager)
-    : manager_(manager)
+//Protected constructor, only GameEntityManager will be able to construct
+GameEntity::GameEntity(const entity_id_t id, const std::string &name, GameEntityManager &manager)
+    : id_(id), name_(name), manager_(manager)
 {}
 
 GameEntity::~GameEntity() {}

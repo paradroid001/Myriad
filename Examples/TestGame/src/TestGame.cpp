@@ -139,8 +139,8 @@ void TestGame::Render()
 
   stats_str_.str("");
   stats_str_ << "Frame Time: " << engine_.GetFrameElapsedMS() << "ms";
-  engine_.Renderer().DrawText(fonts[0], stats_str_.str(), {300, 500}, 40, {0, 0, 0, 255}); // black text
+  engine_.Renderer().DrawText(fonts[0]->GetID(), stats_str_.str(), {300, 500}, 40, {0, 0, 0, 255}); // black text
   stats_str_.str("");
   stats_str_ << "Num Objects: " << positions.Size() << "/ Last ID Used: " << last_id_used_;
-  engine_.Renderer().DrawText(fonts[0], stats_str_.str(), {300, 530}, 20, {0, 0, 0, 255}); // black text
+  engine_.Renderer().DrawText(fonts[0]->GetID(), stats_str_.str(), {300, 530}, 20, {0, 0, 0, 255}); // black text
 }

@@ -38,32 +38,56 @@ void TestGameECS::Init(Myriad::GameEngineConfig &config)
   }
   //Either way you loaded the config.
   ecs = new ECS();
-  entityManager = new GameEntityManager<ECS>(*ecs);
+  entityManager = new GameEntityManager(*ecs);
 }
 
 void TestGameECS::Start()
 {
     MYR_TRACE("TestGameECS Start called");
+    //Load font(s)
+    fonts[0] = assets.GetFont("shared/res/dejavu.fnt");
+    fonts[1] = assets.GetFont("shared/res/dejavu.fnt");
+    MYR_TRACE("Font is %d: %x\n", fonts[0]->GetID(), fonts[0]->GetDataPtr());
+    MYR_TRACE("Font is %d: %x\n", fonts[1]->GetID(), fonts[1]->GetDataPtr());
+
     events.Subscribe<TestGameECS>((Myriad::EventPrimaryType_t)1, (Myriad::EventSubType_t)1, this, &TestGameECS::MyCallback);
     
-    // This is bad.
-    entity_id_t i = entityManager->CreateEntity();
-    MYR_TRACE("Entity id = %d", i);
+    entity_id_t i = entityManager->CreateEntity<GameEntity>();
+    entityManager->AddComponent<Position>(i, Position{200.0f, 200.0f});
+    entityManager->AddComponent<Text>(i, Text{"Hello, World!", {255, 255, 255, 255}, 0});
+
+    /*
+    Query *q = new Query(ecs);
+    q->Reset().With<Position>().With<Text>();
+    queries["text"] = q;
+    TextRenderSystem *trs = new TextRenderSystem(ecs, q);
+    systems["text"] = trs;
+    */
 }
 
 void TestGameECS::Render()
 {
-    MYR_TRACE("TestGameECS Render called");
+    //float dt = engine_.GetFrameElapsedMS() / 1000.0f;
+    engine_.Renderer().ClearBackground({128, 128, 128, 255});
+    engine_.Renderer().DrawCircle({300, 400}, 50, {255, 0, 255, 255}); // green circle
+
+    //TextRenderSystem *trs = static_cast<TextRenderSystem*>(systems["text"]);
+    //trs->Render(dt, engine_.Renderer(), fonts);
+    std::string elapsed = std::to_string(engine_.GetFrameElapsedMS());
+    //engine_.Renderer().DrawText(assets.GetFont("shared/res/dejavu.fnt")->GetID(), elapsed, {300.0f, 300.0f}, 40, {255,255,255,255});
+    engine_.Renderer().DrawText(fonts[1]->GetID(), "abcdefg", {400.0f, 400.0f}, 32, {255,255,255,255});
+    
 }
 
 void TestGameECS::Update()
 {
-    MYR_TRACE("TestGameECS Update called");
+    //MYR_TRACE("TestGameECS Update called");
 }
 
 void TestGameECS::PostUpdate()
 {
-    MYR_TRACE("TestGameECS PostUpdate called");
+    //MYR_TRACE("TestGameECS PostUpdate called");
+    events.ProcessEvents();
 }
 
 void TestGameECS::Shutdown()
